@@ -4,7 +4,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-blue?logo=typescript)](https://www.typescriptlang.org/)
 [![Compliance: CIS Benchmark](https://img.shields.io/badge/Compliance-CIS%20Level%202-success.svg)](https://www.cisecurity.org/)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Vercel-000000?logo=vercel)](https://network-system-security.vercel.app)
 [![Status: Active Development](https://img.shields.io/badge/Status-Active%20v1.0.0-brightgreen.svg)]()
+
+🚀 **Live Interactive Defense Console & 3D eBPF Barrier:** [https://network-system-security.vercel.app](https://network-system-security.vercel.app)
 
 ---
 

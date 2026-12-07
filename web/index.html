@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Network Defense &amp; System Hardening Suite — Interactive Console</title>
+    <link rel="stylesheet" href="./src/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-badge">ZTNA · eBPF</div>
+          <div>
+            <h1>Network Defense &amp; System Hardening Suite</h1>
+            <p class="subtitle">Zero-Trust Policy Evaluator · IPv4/IPv6 CIDR Matcher · Firewall Builder · CIS Hardening Auditor</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="pill" id="posture-pill">Posture: DEFAULT-DENY</span>
+          <button type="button" class="btn btn-danger" id="btn-burst-sim">Simulate Probe Burst</button>
+        </div>
+      </header>
+
+      <main class="workspace-grid">
+        <section class="panel workbench-panel" aria-label="Network Defense Workbench">
+          <div class="tabs" role="tablist" aria-label="Defense Modules">
+            <button class="tab active" role="tab" aria-selected="true" data-tab="ztna">Zero-Trust Policy</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="cidr">CIDR Matcher</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="firewall">Firewall Builder</button>
+            <button class="tab" role="tab" aria-selected="false" data-tab="cis">CIS Auditor</button>
+          </div>
+
+          <!-- TAB 1: Zero-Trust Policy Evaluator -->
+          <div class="tab-panel active" id="tab-ztna">
+            <div class="field-row">
+              <div class="field">
+                <label for="pkt-ip">Source IP (IPv4 / IPv6)</label>
+                <input id="pkt-ip" type="text" value="10.0.1.45" />
+              </div>
+              <div class="field">
+                <label for="pkt-port">Destination Port</label>
+                <input id="pkt-port" type="number" min="1" max="65535" value="5432" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="pkt-proto">Protocol</label>
+                <select id="pkt-proto">
+                  <option value="TCP">TCP</option>
+                  <option value="UDP">UDP</option>
+                  <option value="ICMP">ICMP</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="pkt-tags">Workload Identity Tags (comma-separated)</label>
+                <input id="pkt-tags" type="text" value="role=payments-backend, env=prod" />
+              </div>
+            </div>
+
+            <div class="action-bar">
+              <button type="button" class="btn btn-primary" id="btn-eval-packet">Evaluate Packet</button>
+              <button type="button" class="btn btn-secondary" id="btn-preset-allow">Preset: Authorized DB</button>
+              <button type="button" class="btn btn-danger" id="btn-preset-rogue">Preset: Lateral Intrusion</button>
+            </div>
+
+            <div class="output-card">
+              <div class="output-header">
+                <span>eBPF / Policy Engine Verdict</span>
+                <span class="badge" id="ztna-verdict">READY</span>
+              </div>
+              <div class="kv-grid">
+                <div><span class="kv-label">Matched Rule ID</span><code id="ztna-rule">—</code></div>
+                <div><span class="kv-label">Policy Posture</span><code>DEFAULT-DENY</code></div>
+                <div class="kv-full"><span class="kv-label">Evaluation Reason</span><code id="ztna-reason">—</code></div>
+              </div>
+            </div>
+
+            <div class="output-card">
+              <div class="output-header">
+                <span>Active Micro-Segmentation Rules</span>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-add-rule">+ Add Rule from Packet</button>
+              </div>
+              <div class="rule-list" id="ztna-rule-list"></div>
+            </div>
+          </div>
+
+          <!-- TAB 2: CIDR Matcher -->
+          <div class="tab-panel" id="tab-cidr">
+            <div class="field-row">
+              <div class="field">
+                <label for="cidr-ip">Target IP Address (IPv4 or IPv6)</label>
+                <input id="cidr-ip" type="text" value="10.0.1.45" />
+              </div>
+              <div class="field">
+                <label for="cidr-range">CIDR Subnet Block</label>
+                <input id="cidr-range" type="text" value="10.0.0.0/16" />
+              </div>
+            </div>
+
+            <div class="action-bar">
+              <button type="button" class="btn btn-primary" id="btn-check-cidr">Evaluate CIDR Match</button>
+              <button type="button" class="btn btn-secondary" id="btn-cidr-v6">Load IPv6 Example</button>
+            </div>
+
+            <div class="output-card">
+              <div class="output-header">
+                <span>Deterministic Bitwise Subnet Result</span>
+                <span class="badge" id="cidr-badge">—</span>
+              </div>
+              <div class="kv-grid">
+                <div><span class="kv-label">Address Family</span><code id="cidr-family">—</code></div>
+                <div><span class="kv-label">Integer / BigInt Mask Check</span><code id="cidr-match-bool">—</code></div>
+                <div class="kv-full"><span class="kv-label">Details</span><code id="cidr-details">—</code></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: Firewall Rule Builder -->
+          <div class="tab-panel" id="tab-firewall">
+            <div class="field-row">
+              <div class="field">
+                <label for="fw-chain">Netfilter Chain</label>
+                <select id="fw-chain">
+                  <option value="INPUT">INPUT</option>
+                  <option value="FORWARD">FORWARD</option>
+                  <option value="OUTPUT">OUTPUT</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fw-proto">Protocol</label>
+                <select id="fw-proto">
+                  <option value="tcp">tcp</option>
+                  <option value="udp">udp</option>
+                  <option value="icmp">icmp</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="fw-cidr">Source CIDR</label>
+                <input id="fw-cidr" type="text" value="10.0.1.0/24" />
+              </div>
+              <div class="field">
+                <label for="fw-port">Destination Port</label>
+                <input id="fw-port" type="number" min="1" max="65535" value="5432" />
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="fw-action">Action</label>
+                <select id="fw-action">
+                  <option value="ACCEPT">ACCEPT</option>
+                  <option value="DROP">DROP</option>
+                  <option value="REJECT">REJECT</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fw-comment">Audit Comment (Optional)</label>
+                <input id="fw-comment" type="text" value="allow-payments-db" />
+              </div>
+            </div>
+
+            <div class="action-bar">
+              <button type="button" class="btn btn-primary" id="btn-gen-fw">Compile Firewall Rules</button>
+            </div>
+
+            <div class="output-card">
+              <div class="output-header">
+                <span>Generated Kernel Firewall Syntax</span>
+                <span class="badge ok" id="fw-status">COMPILED</span>
+              </div>
+              <div class="kv-grid">
+                <div class="kv-full"><span class="kv-label">iptables</span><code id="out-iptables">—</code></div>
+                <div class="kv-full"><span class="kv-label">nftables</span><code id="out-nftables">—</code></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: CIS Hardening Auditor -->
+          <div class="tab-panel" id="tab-cis">
+            <div class="action-bar">
+              <button type="button" class="btn btn-primary" id="btn-cis-audit">Run CIS Level 2 Audit</button>
+              <button type="button" class="btn btn-secondary" id="btn-cis-hardened">Load Hardened Profile</button>
+              <button type="button" class="btn btn-danger" id="btn-cis-drifted">Simulate Drift</button>
+            </div>
+
+            <div class="memory-stats">
+              <div class="stat-box">
+                <span class="stat-label">CIS Compliance Score</span>
+                <strong id="cis-score">100%</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Passed Controls</span>
+                <strong id="cis-passed">10 / 10</strong>
+              </div>
+              <div class="stat-box">
+                <span class="stat-label">Host Posture</span>
+                <strong id="cis-posture">HARDENED</strong>
+              </div>
+            </div>
+
+            <div class="cis-list" id="cis-results-list"></div>
+          </div>
+        </section>
+
+        <section class="panel viewport-panel" aria-label="3D eBPF Packet Sphere Visualization">
+          <div class="viewport-header">
+            <div>
+              <h2>3D eBPF Packet Sphere &amp; Defense Barrier</h2>
+              <p class="viewport-sub">Drag to orbit · Hover barrier rings to inspect hooks · Live ALLOW/DROP packet interception</p>
+            </div>
+            <div class="hud-readout" id="scene-hud">SHIELD: ACTIVE · MODE: ZTNA</div>
+          </div>
+          <div class="canvas-wrap" id="three-container">
+            <div class="node-tooltip" id="node-tooltip" hidden></div>
+          </div>
+          <div class="telemetry-strip">
+            <div class="tele-item">
+              <span class="tele-label">Last Verdict</span>
+              <span class="tele-val" id="tele-verdict">ALLOW (10.0.1.45)</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">Blocked / Allowed</span>
+              <span class="tele-val" id="tele-counts">0 / 1</span>
+            </div>
+            <div class="tele-item">
+              <span class="tele-label">Motion Mode</span>
+              <span class="tele-val" id="tele-motion">Standard</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
